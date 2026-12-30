@@ -7,7 +7,6 @@ fail() {
 }
 
 [ -n "${DT_API_KEY:-}" ] || fail "api-key is empty. Add your DomainTrips key as a repository secret. Create one at https://domaintrips.com/api-keys"
-echo "::add-mask::$DT_API_KEY"
 [[ "${DT_TOOL:-}" =~ ^[a-z0-9-]+$ ]] || fail "tool must be a tool name such as ssl-checker."
 printf '%s' "${DT_INPUT:-}" | jq -e 'type == "object"' >/dev/null 2>&1 || fail 'input must be a JSON object, for example {"host":"example.com"}.'
 
