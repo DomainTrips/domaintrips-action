@@ -1,0 +1,54 @@
+name: DomainTrips Check
+description: Run a DomainTrips check (SSL, DNS, security headers, email, SEO and more) in your workflow and fail on a low grade.
+author: DomainTrips
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  api-key:
+    description: Your DomainTrips API key. Store it as a secret. Create one at https://domaintrips.com/api-keys
+    required: true
+  tool:
+    description: The tool to run, for example ssl-checker, security-headers, dns-health-checker or deliverability-checker.
+    required: true
+  input:
+    description: The tool input as a JSON object, for example {"host":"example.com"}.
+    required: true
+  min-grade:
+    description: Fail when the grade is below this, for example B. Only for tools that return a grade.
+    required: false
+    default: ""
+  min-score:
+    description: Fail when the score is below this number, from 0 to 100. Only for tools that return a score.
+    required: false
+    default: ""
+  api-url:
+    description: The DomainTrips API address.
+    required: false
+    default: https://api.domaintrips.com/v1
+
+outputs:
+  result:
+    description: The tool's answer as JSON.
+    value: ${{ steps.check.outputs.result }}
+  grade:
+    description: The letter grade, when the tool returns one.
+    value: ${{ steps.check.outputs.grade }}
+  score:
+    description: The score, when the tool returns one.
+    value: ${{ steps.check.outputs.score }}
+
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        DT_API_KEY: ${{ inputs.api-key }}
+        DT_TOOL: ${{ inputs.tool }}
+        DT_INPUT: ${{ inputs.input }}
+        DT_MIN_GRADE: ${{ inputs.min-grade }}
+        DT_MIN_SCORE: ${{ inputs.min-score }}
+        DT_API_URL: ${{ inputs.api-url }}
+      run: bash "$GITHUB_ACTION_PATH/check.sh"
